@@ -12,6 +12,10 @@ function App() {
     setActiveJobId(job.job_id);
   };
 
+  const handleUploadStart = () => {
+    setActiveJobId(null);
+  };
+
   const handleDone = () => {
     setHistoryKey((k) => k + 1);
   };
@@ -24,7 +28,7 @@ function App() {
       </header>
 
       <main>
-        <UploadForm onJobCreated={handleJobCreated} />
+        <UploadForm onJobCreated={handleJobCreated} onUploadStart={handleUploadStart} />
         {activeJobId && (
           <JobStatus jobId={activeJobId} onDone={handleDone} />
         )}

@@ -26,9 +26,10 @@ const PROVIDERS = {
   },
 };
 
-export default function UploadForm({ onJobCreated }) {
+export default function UploadForm({ onJobCreated, onUploadStart }) {
   const [provider, setProvider] = useState("edge");
   const [voice, setVoice] = useState(PROVIDERS.edge.voices[0]);
+  const [scriptMode, setScriptMode] = useState("audiobook");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
   const [dragOver, setDragOver] = useState(false);
@@ -38,6 +39,12 @@ export default function UploadForm({ onJobCreated }) {
     const p = e.target.value;
     setProvider(p);
     setVoice(PROVIDERS[p].voices[0]);
+  };
+
+  const resetFileInput = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   const handleUpload = async (file) => {
@@ -50,13 +57,15 @@ export default function UploadForm({ onJobCreated }) {
     }
     setError(null);
     setUploading(true);
+    onUploadStart?.();
     try {
-      const job = await uploadDocument(file, provider, voice);
+      const job = await uploadDocument(file, provider, voice, scriptMode);
       onJobCreated(job);
     } catch (err) {
       setError(err.response?.data?.detail || "Upload failed");
     } finally {
       setUploading(false);
+      resetFileInput();
     }
   };
 
@@ -93,6 +102,14 @@ export default function UploadForm({ onJobCreated }) {
             ))}
           </select>
         </label>
+
+        <label>
+          Audiobook Mode
+          <select value={scriptMode} onChange={(e) => setScriptMode(e.target.value)}>
+            <option value="audiobook">Audiobook</option>
+            <option value="faithful">Faithful</option>
+          </select>
+        </label>
       </div>
 
       <div
@@ -103,7 +120,10 @@ export default function UploadForm({ onJobCreated }) {
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
+        onClick={() => {
+          resetFileInput();
+          fileInputRef.current?.click();
+        }}
       >
         {uploading ? (
           <p>Uploading...</p>
@@ -116,7 +136,10 @@ export default function UploadForm({ onJobCreated }) {
           type="file"
           accept=".pdf,.docx,.txt,.md"
           hidden
-          onChange={(e) => handleUpload(e.target.files[0])}
+          onChange={(e) => {
+            const [file] = e.target.files || [];
+            handleUpload(file);
+          }}
         />
       </div>
 

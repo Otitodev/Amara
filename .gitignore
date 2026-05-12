@@ -20,9 +20,10 @@ backend/audio_files/
 node_modules/
 frontend/dist/
 
-# IDE
+# IDE / local tooling
 .vscode/
 .idea/
+.claude/
 *.swp
 *.swo
 

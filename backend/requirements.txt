@@ -13,6 +13,4 @@ openai
 edge-tts
 gTTS
 elevenlabs
-boto3
-pydub
-python-dotenv
+ruff

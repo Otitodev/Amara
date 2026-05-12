@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import Conversion
-from schemas import JobResponse, JobListItem
-from services.storage import get_audio_path, delete_audio
+from schemas import JobListItem, JobResponse
+from services.storage import delete_audio, get_audio_path
 
 router = APIRouter()
 
@@ -20,6 +20,8 @@ def list_jobs(db: Session = Depends(get_db)):
             status=j.status,
             tts_provider=j.tts_provider,
             tts_voice=j.tts_voice,
+            script_mode=j.script_mode,
+            formatting_status=j.formatting_status,
             audio_duration_seconds=j.audio_duration_seconds,
             created_at=j.created_at,
         )
@@ -43,6 +45,9 @@ def get_job(job_id: str, db: Session = Depends(get_db)):
         status=job.status,
         tts_provider=job.tts_provider,
         tts_voice=job.tts_voice,
+        script_mode=job.script_mode,
+        formatting_status=job.formatting_status,
+        formatting_error_message=job.formatting_error_message,
         error_message=job.error_message,
         audio_url=audio_url,
         audio_duration_seconds=job.audio_duration_seconds,

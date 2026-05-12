@@ -9,6 +9,7 @@ from config import settings
 from database import get_db
 from models import Conversion
 from schemas import UploadResponse
+from services.formatter import validate_script_mode
 from services.pipeline import run_conversion
 from services.tts import PROVIDERS
 
@@ -24,6 +25,7 @@ async def upload_document(
     file: UploadFile = File(...),
     tts_provider: str | None = Form(default=None),
     tts_voice: str | None = Form(default=None),
+    script_mode: str | None = Form(default=None),
     db: Session = Depends(get_db),
 ):
     if not file.filename:
@@ -32,7 +34,10 @@ async def upload_document(
     # Validate file extension
     ext = Path(file.filename).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(400, f"Unsupported file type: {ext}. Allowed: {', '.join(ALLOWED_EXTENSIONS)}")
+        raise HTTPException(
+            400,
+            f"Unsupported file type: {ext}. Allowed: {', '.join(ALLOWED_EXTENSIONS)}",
+        )
 
     # Validate file size
     contents = await file.read()
@@ -43,7 +48,10 @@ async def upload_document(
     # Validate TTS provider
     provider_name = tts_provider or settings.TTS_PROVIDER
     if provider_name not in PROVIDERS:
-        raise HTTPException(400, f"Unknown TTS provider: {provider_name}. Available: {list(PROVIDERS.keys())}")
+        raise HTTPException(
+            400,
+            f"Unknown TTS provider: {provider_name}. Available: {list(PROVIDERS.keys())}",
+        )
     # Only use env TTS_VOICE if provider matches env TTS_PROVIDER and user didn't specify
     if tts_voice:
         voice = tts_voice
@@ -51,6 +59,10 @@ async def upload_document(
         voice = settings.TTS_VOICE
     else:
         voice = None  # Let the provider use its own default
+    try:
+        selected_script_mode = validate_script_mode(script_mode or settings.SCRIPT_MODE)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
     # Save temp file
     Path(TEMP_DIR).mkdir(parents=True, exist_ok=True)
@@ -65,6 +77,8 @@ async def upload_document(
         status="queued",
         tts_provider=provider_name,
         tts_voice=voice,
+        script_mode=selected_script_mode,
+        formatting_status="pending",
     )
     db.add(job)
     db.commit()
@@ -78,7 +92,12 @@ async def upload_document(
         file_extension=ext,
         tts_provider=provider_name,
         tts_voice=voice,
-        db=db,
+        script_mode=selected_script_mode,
     )
 
-    return UploadResponse(job_id=job.id, filename=file.filename, status="queued")
+    return UploadResponse(
+        job_id=job.id,
+        filename=file.filename,
+        status="queued",
+        script_mode=selected_script_mode,
+    )

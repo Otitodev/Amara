@@ -15,6 +15,7 @@ export default function ConversionHistory({ refreshKey }) {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount/refresh
     fetchJobs();
   }, [refreshKey]);
 
@@ -42,6 +43,10 @@ export default function ConversionHistory({ refreshKey }) {
                 {job.tts_provider}
                 {job.tts_voice ? ` / ${job.tts_voice}` : ""}
               </span>
+              <span className="meta">mode: {job.script_mode}</span>
+              {job.formatting_status && job.formatting_status !== "formatted" && (
+                <span className="meta">formatting: {job.formatting_status}</span>
+              )}
               <span className="meta">
                 {new Date(job.created_at).toLocaleString()}
               </span>

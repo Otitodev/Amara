@@ -9,7 +9,7 @@ class BaseExtractor(ABC):
 
 class TextExtractor(BaseExtractor):
     def extract(self, file_path: str) -> str:
-        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+        with open(file_path, encoding="utf-8", errors="ignore") as f:
             return f.read()
 
 
@@ -31,7 +31,15 @@ class PDFExtractor(BaseExtractor):
         import pytesseract
         from pdf2image import convert_from_path
 
-        images = convert_from_path(file_path)
+        try:
+            images = convert_from_path(file_path)
+        except Exception:
+            raise RuntimeError(
+                "This PDF contains no selectable text (image-based/scanned). "
+                "OCR fallback requires Poppler — install it and add it to PATH. "
+                "Windows: download from github.com/oschwartz10612/poppler-windows, "
+                "or run: choco install poppler"
+            )
         return "\n".join(pytesseract.image_to_string(img) for img in images)
 
 

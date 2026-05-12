@@ -1,8 +1,8 @@
 from services.tts.base import BaseTTSProvider
-from services.tts.openai_tts import OpenAITTSProvider
 from services.tts.edge_tts_provider import EdgeTTSProvider
-from services.tts.gtts_provider import GTTSProvider
 from services.tts.elevenlabs_tts import ElevenLabsTTSProvider
+from services.tts.gtts_provider import GTTSProvider
+from services.tts.openai_tts import OpenAITTSProvider
 
 PROVIDERS = {
     "openai": OpenAITTSProvider,

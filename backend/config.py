@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     ELEVENLABS_API_KEY: str = ""
     TTS_PROVIDER: str = "edge"
     TTS_VOICE: str = "en-US-AriaNeural"
+    SCRIPT_MODE: str = "audiobook"
+    SCRIPT_FORMATTER_PROVIDER: str = "openai"
+    SCRIPT_FORMATTER_MODEL: str = "gpt-4o-mini"
     MAX_FILE_SIZE_MB: int = 20
     AUDIO_DIR: str = str(_backend_dir / "audio_files")
 

@@ -111,6 +111,7 @@ header h1 {
 
 .progress-fill.queued,
 .progress-fill.extracting,
+.progress-fill.formatting,
 .progress-fill.generating {
   background: #0071e3;
 }
@@ -206,6 +207,7 @@ header h1 {
 
 .badge.queued,
 .badge.extracting,
+.badge.formatting,
 .badge.generating {
   background: #e8f0fe;
   color: #1a56db;
