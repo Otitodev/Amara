@@ -2,6 +2,22 @@ import { useState, useEffect } from "react";
 import { listJobs, deleteJob } from "../api";
 import AudioPlayer from "./AudioPlayer";
 
+function formatDuration(seconds) {
+  if (!seconds) return null;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 export default function ConversionHistory({ refreshKey }) {
   const [jobs, setJobs] = useState([]);
 
@@ -32,27 +48,21 @@ export default function ConversionHistory({ refreshKey }) {
 
   return (
     <div className="history">
-      <h2>Conversion History</h2>
+      <h2>History</h2>
       <div className="history-list">
         {jobs.map((job) => (
           <div key={job.job_id} className="history-item">
-            <div className="history-info">
-              <strong>{job.filename}</strong>
+            <div className="history-header">
+              <span className="history-filename">{job.filename}</span>
               <span className={`badge ${job.status}`}>{job.status}</span>
-              <span className="meta">
-                {job.tts_provider}
-                {job.tts_voice ? ` / ${job.tts_voice}` : ""}
-              </span>
-              <span className="meta">mode: {job.script_mode}</span>
-              {job.formatting_status && job.formatting_status !== "formatted" && (
-                <span className="meta">formatting: {job.formatting_status}</span>
+            </div>
+            <div className="history-meta">
+              <span>{job.tts_provider}{job.tts_voice ? ` · ${job.tts_voice}` : ""}</span>
+              <span>{job.script_mode} mode</span>
+              {formatDuration(job.audio_duration_seconds) && (
+                <span>{formatDuration(job.audio_duration_seconds)}</span>
               )}
-              <span className="meta">
-                {new Date(job.created_at).toLocaleString()}
-              </span>
-              {job.audio_duration_seconds && (
-                <span className="meta">{job.audio_duration_seconds}s</span>
-              )}
+              <span>{formatDate(job.created_at)}</span>
             </div>
             <div className="history-actions">
               {job.status === "done" && <AudioPlayer jobId={job.job_id} />}

@@ -31,6 +31,7 @@ export default function UploadForm({ onJobCreated, onUploadStart }) {
   const [voice, setVoice] = useState(PROVIDERS.edge.voices[0]);
   const [scriptMode, setScriptMode] = useState("audiobook");
   const [uploading, setUploading] = useState(false);
+  const [uploadingFile, setUploadingFile] = useState(null);
   const [error, setError] = useState(null);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef(null);
@@ -57,6 +58,7 @@ export default function UploadForm({ onJobCreated, onUploadStart }) {
     }
     setError(null);
     setUploading(true);
+    setUploadingFile(file.name);
     onUploadStart?.();
     try {
       const job = await uploadDocument(file, provider, voice, scriptMode);
@@ -65,6 +67,7 @@ export default function UploadForm({ onJobCreated, onUploadStart }) {
       setError(err.response?.data?.detail || "Upload failed");
     } finally {
       setUploading(false);
+      setUploadingFile(null);
       resetFileInput();
     }
   };
@@ -125,10 +128,21 @@ export default function UploadForm({ onJobCreated, onUploadStart }) {
           fileInputRef.current?.click();
         }}
       >
+        <div className="drop-zone-icon">
+          {uploading ? (
+            <span className="spinner-icon" />
+          ) : (
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          )}
+        </div>
         {uploading ? (
-          <p>Uploading...</p>
+          <p>Processing <strong>{uploadingFile}</strong>…</p>
         ) : (
-          <p>Drag & drop a file here, or click to browse</p>
+          <p>Drag & drop a file, or click to browse</p>
         )}
         <span className="drop-zone-hint">PDF, DOCX, TXT, MD — up to 20MB</span>
         <input

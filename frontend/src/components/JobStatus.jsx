@@ -59,7 +59,10 @@ export default function JobStatus({ jobId, onDone }) {
           style={{ width: `${progress}%` }}
         />
       </div>
-      <p className="status-label">{STATUS_LABELS[job.status]}</p>
+      <p className="status-label">
+        <span className={`status-dot ${job.status}`} />
+        {STATUS_LABELS[job.status]}
+      </p>
       {job.formatting_status && job.formatting_status !== "formatted" && isTerminal && (
         <p className="meta">Formatting: {job.formatting_status}</p>
       )}
