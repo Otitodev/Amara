@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     SCRIPT_FORMATTER_MODEL: str = "gpt-4o-mini"
     MAX_FILE_SIZE_MB: int = 20
     AUDIO_DIR: str = str(_backend_dir / "audio_files")
+    ALLOWED_ORIGINS: str = "http://localhost:5173,http://localhost:5174"
 
     class Config:
         env_file = str(_env_file)

@@ -30,6 +30,11 @@ export async function deleteJob(jobId) {
   await api.delete(`/jobs/${jobId}`);
 }
 
+export async function listVoices() {
+  const { data } = await api.get("/voices");
+  return data;
+}
+
 export function getAudioUrl(jobId) {
   return `${API_BASE.replace("/api", "")}/api/audio/${jobId}`;
 }
