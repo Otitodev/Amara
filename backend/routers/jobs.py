@@ -6,6 +6,7 @@ from database import get_db
 from models import Conversion
 from schemas import JobListItem, JobResponse
 from services.storage import delete_audio, get_audio_path
+from services.tts import PROVIDERS
 
 router = APIRouter()
 
@@ -84,3 +85,24 @@ def serve_audio(job_id: str, db: Session = Depends(get_db)):
         media_type="audio/mpeg",
         filename=f"{job.original_filename}.mp3",
     )
+
+
+@router.get("/voices")
+def list_voices():
+    """Return available TTS providers and their voices."""
+    result = {}
+    for name, provider_cls in PROVIDERS.items():
+        try:
+            p = provider_cls()
+            result[name] = {
+                "label": name.capitalize(),
+                "voices": p.available_voices(),
+                "default_voice": p.default_voice(),
+            }
+        except Exception:
+            result[name] = {
+                "label": name.capitalize(),
+                "voices": [],
+                "default_voice": "",
+            }
+    return result

@@ -20,18 +20,19 @@ function formatDate(iso) {
 
 export default function ConversionHistory({ refreshKey }) {
   const [jobs, setJobs] = useState([]);
+  const [error, setError] = useState(null);
 
   const fetchJobs = async () => {
     try {
       const data = await listJobs();
       setJobs(data);
+      setError(null);
     } catch {
-      /* ignore */
+      setError("Failed to load conversion history");
     }
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount/refresh
     fetchJobs();
   }, [refreshKey]);
 
@@ -39,16 +40,18 @@ export default function ConversionHistory({ refreshKey }) {
     try {
       await deleteJob(jobId);
       setJobs((prev) => prev.filter((j) => j.job_id !== jobId));
+      setError(null);
     } catch {
-      /* ignore */
+      setError("Failed to delete job");
     }
   };
 
-  if (jobs.length === 0) return null;
+  if (jobs.length === 0 && !error) return null;
 
   return (
     <div className="history">
       <h2>History</h2>
+      {error && <p className="error">{error}</p>}
       <div className="history-list">
         {jobs.map((job) => (
           <div key={job.job_id} className="history-item">

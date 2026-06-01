@@ -1,7 +1,7 @@
-import { useState, useRef } from "react";
-import { uploadDocument } from "../api";
+import { useState, useRef, useEffect } from "react";
+import { uploadDocument, listVoices } from "../api";
 
-const PROVIDERS = {
+const FALLBACK_PROVIDERS = {
   edge: {
     label: "Edge TTS (Free)",
     voices: [
@@ -27,8 +27,9 @@ const PROVIDERS = {
 };
 
 export default function UploadForm({ onJobCreated, onUploadStart }) {
+  const [providers, setProviders] = useState(FALLBACK_PROVIDERS);
   const [provider, setProvider] = useState("edge");
-  const [voice, setVoice] = useState(PROVIDERS.edge.voices[0]);
+  const [voice, setVoice] = useState(FALLBACK_PROVIDERS.edge.voices[0]);
   const [scriptMode, setScriptMode] = useState("audiobook");
   const [uploading, setUploading] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(null);
@@ -36,10 +37,33 @@ export default function UploadForm({ onJobCreated, onUploadStart }) {
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef(null);
 
+  useEffect(() => {
+    listVoices()
+      .then((data) => {
+        if (data && Object.keys(data).length > 0) {
+          const mapped = {};
+          for (const [key, info] of Object.entries(data)) {
+            mapped[key] = {
+              label: `${key.charAt(0).toUpperCase() + key.slice(1)} TTS`,
+              voices: info.voices || [],
+            };
+          }
+          setProviders(mapped);
+          if (mapped[provider]) {
+            setVoice(mapped[provider].voices[0] || "");
+          }
+        }
+      })
+      .catch(() => {
+        // Keep using fallback providers
+      });
+  }, []);
+
   const handleProviderChange = (e) => {
     const p = e.target.value;
     setProvider(p);
-    setVoice(PROVIDERS[p].voices[0]);
+    const voices = providers[p]?.voices || [];
+    setVoice(voices[0] || "");
   };
 
   const resetFileInput = () => {
@@ -87,7 +111,7 @@ export default function UploadForm({ onJobCreated, onUploadStart }) {
         <label>
           TTS Provider
           <select value={provider} onChange={handleProviderChange}>
-            {Object.entries(PROVIDERS).map(([key, { label }]) => (
+            {Object.entries(providers).map(([key, { label }]) => (
               <option key={key} value={key}>
                 {label}
               </option>
@@ -98,7 +122,7 @@ export default function UploadForm({ onJobCreated, onUploadStart }) {
         <label>
           Voice
           <select value={voice} onChange={(e) => setVoice(e.target.value)}>
-            {PROVIDERS[provider].voices.map((v) => (
+            {(providers[provider]?.voices || []).map((v) => (
               <option key={v} value={v}>
                 {v}
               </option>

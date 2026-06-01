@@ -1,5 +1,6 @@
 import os
 import tempfile
+import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
@@ -66,7 +67,7 @@ async def upload_document(
 
     # Save temp file
     Path(TEMP_DIR).mkdir(parents=True, exist_ok=True)
-    temp_path = os.path.join(TEMP_DIR, f"upload_{file.filename}")
+    temp_path = os.path.join(TEMP_DIR, f"upload_{uuid.uuid4().hex}_{file.filename}")
     with open(temp_path, "wb") as f:
         f.write(contents)
 
